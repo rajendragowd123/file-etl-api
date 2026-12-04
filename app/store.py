@@ -24,3 +24,6 @@ def delete_file(file_id):
     _files.remove(item)
     return True
 
+def search_files(text):
+    text = text.lower()
+    return [f for f in _files if text in f["name"].lower()]
