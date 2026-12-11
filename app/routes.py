@@ -1,6 +1,7 @@
 from flask import request
 
 from . import store
+from .errors import NotFoundError, ValidationError
 from .validators import validate_file_payload
 
 def register_routes(app):
@@ -21,7 +22,7 @@ def register_routes(app):
     def get_file(file_id):
         item = store.get_file(file_id)
         if item is None:
-            return {"error": "File not found"}, 404
+            raise NotFoundError("File not found")
         return item, 200
 
     @app.post("/files")
@@ -29,7 +30,7 @@ def register_routes(app):
         data = request.get_json(silent=True)
         errors = validate_file_payload(data)
         if errors:
-            return {"errors": errors}, 400
+            raise ValidationError(details=errors)
 
         item = store.add_file(data["name"].strip())
         return item, 201
@@ -37,6 +38,8 @@ def register_routes(app):
     @app.delete("/files/<int:file_id>")
     def remove_file(file_id):
         if not store.delete_file(file_id):
-            return {"error": "File not found"}, 404
+            raise NotFoundError("File not found")
         return "", 204
+
+
 
