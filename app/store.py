@@ -1,38 +1,42 @@
-_files = []
-_next_id = 1
-
+from .extensions import db
+from .models import UploadedFile
 
 def list_files():
-    return _files
+    query = db.select(UploadedFile).order_by(UploadedFile.id)
+    files = db.session.scalars(query).all()
+    return [f.to_dict() for f in files]
 
 
 def get_file(file_id):
-    for item in _files:
-        if item["id"] == file_id:
-            return item
-    return None
-
+    row = db.session.get(UploadedFile, file_id)
+    if row is None:
+        return None
+    return row.to_dict()
 
 def add_file(name):
-    global _next_id
-    item = {"id": _next_id, "name": name}
-    _next_id += 1
-    _files.append(item)
-    return item
-
+    row = UploadedFile(name=name)
+    db.session.add(row)
+    db.session.commit()
+    return row.to_dict()
 
 def delete_file(file_id):
-    item = get_file(file_id)
-    if item is None:
+    row = db.session.get(UploadedFile, file_id)
+    if row is None:
         return False
-    _files.remove(item)
+    db.session.delete(row)
+    db.session.commit()
     return True
 
-
 def search_files(text):
-    text = text.lower()
-    return [f for f in _files if text in f["name"].lower()]
+    query = (
+        db.select(UploadedFile).where(UploadedFile.name.ilike(f"%{text}%"))
+        .order_by(UploadedFile.id)
+    )
+    files = db.session.scalars(query).all()
+    return [f.to_dict() for f in files]
 
 
 def count_files():
-    return len(_files)
+    query = db.select(db.func.count()).select_from(UploadedFile)
+    return db.session.scalar(query)
+
