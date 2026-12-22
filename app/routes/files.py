@@ -6,6 +6,7 @@ from app.validators import validate_file_payload
 
 files_bp = Blueprint("files", __name__)
 
+
 @files_bp.get("/files")
 def list_files():
     text = request.args.get("name")
@@ -14,6 +15,12 @@ def list_files():
     else:
         files = store.list_files()
     return {"files": files}, 200
+
+
+@files_bp.get("/files/count")
+def count_files():
+    total = store.count_files()
+    return {"count": total}, 200
 
 
 @files_bp.get("/files/<int:file_id>")
