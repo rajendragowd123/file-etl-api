@@ -2,7 +2,7 @@ from flask import Blueprint, request
 
 from app import store
 from app.errors import NotFoundError, ValidationError
-from app.validators import validate_file_payload
+from app.validators import validate_file_payload, validate_log_payload
 
 files_bp = Blueprint("files", __name__)
 
@@ -47,3 +47,24 @@ def remove_file(file_id):
     if not store.delete_file(file_id):
         raise NotFoundError("File not found")
     return "", 204
+
+
+@files_bp.get("/files/<int:file_id>/logs")
+def list_logs(file_id):
+    logs = store.list_logs(file_id)
+    if logs is None:
+        raise NotFoundError("File not found")
+    return {"logs": logs}, 200
+
+
+@files_bp.post("/files/<int:file_id>/logs")
+def create_log(file_id):
+    data = request.get_json(silent=True)
+    errors = validate_log_payload(data)
+    if errors:
+        raise ValidationError(details=errors)
+
+    log = store.add_log(file_id, data["step"].strip(), data["message"].strip())
+    if log is None:
+        raise NotFoundError("File not found")
+    return log, 201

@@ -1,5 +1,14 @@
 from .extensions import db
-from .models import UploadedFile
+from .models import ProcessingLog, UploadedFile
+
+
+def _commit():
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise
+
 
 def list_files():
     query = db.select(UploadedFile).order_by(UploadedFile.id)
@@ -13,23 +22,27 @@ def get_file(file_id):
         return None
     return row.to_dict()
 
+
 def add_file(name):
     row = UploadedFile(name=name)
     db.session.add(row)
-    db.session.commit()
+    _commit()
     return row.to_dict()
+
 
 def delete_file(file_id):
     row = db.session.get(UploadedFile, file_id)
     if row is None:
         return False
     db.session.delete(row)
-    db.session.commit()
+    _commit()
     return True
+
 
 def search_files(text):
     query = (
-        db.select(UploadedFile).where(UploadedFile.name.ilike(f"%{text}%"))
+        db.select(UploadedFile)
+        .where(UploadedFile.name.ilike(f"%{text}%"))
         .order_by(UploadedFile.id)
     )
     files = db.session.scalars(query).all()
@@ -40,3 +53,19 @@ def count_files():
     query = db.select(db.func.count()).select_from(UploadedFile)
     return db.session.scalar(query)
 
+
+def add_log(file_id, step, message):
+    file_row = db.session.get(UploadedFile, file_id)
+    if file_row is None:
+        return None
+    log = ProcessingLog(file=file_row, step=step, message=message)
+    db.session.add(log)
+    _commit()
+    return log.to_dict()
+
+
+def list_logs(file_id):
+    file_row = db.session.get(UploadedFile, file_id)
+    if file_row is None:
+        return None
+    return [log.to_dict() for log in file_row.logs]
