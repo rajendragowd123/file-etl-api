@@ -12,6 +12,12 @@ class UploadedFile(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(255), nullable=False)
+    status = db.Column(
+        db.String(20),
+        nullable=False,
+        default="uploaded",
+        server_default="uploaded",
+    )
     created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
 
     logs = db.relationship(
@@ -25,6 +31,7 @@ class UploadedFile(db.Model):
         return {
             "id": self.id,
             "name": self.name,
+            "status": self.status,
             "created_at": self.created_at.isoformat(),
         }
 
