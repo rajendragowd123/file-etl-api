@@ -1,9 +1,12 @@
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 from sqlalchemy.engine import URL
 
 load_dotenv()
+
+BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 def build_db_url():
@@ -20,6 +23,9 @@ def build_db_url():
 
 class Config:
     SQLALCHEMY_DATABASE_URI = build_db_url()
+    UPLOAD_FOLDER = str(BASE_DIR / "uploads")
+    MAX_CONTENT_LENGTH = 5 * 1024 * 1024
+    ALLOWED_EXTENSIONS = {".csv", ".xlsx"}
 
 
 class DevelopmentConfig(Config):

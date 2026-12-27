@@ -18,6 +18,8 @@ class UploadedFile(db.Model):
         default="uploaded",
         server_default="uploaded",
     )
+    stored_name = db.Column(db.String(100), nullable=True)
+    size_bytes = db.Column(db.Integer, nullable=True)
     created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
 
     logs = db.relationship(
@@ -32,6 +34,7 @@ class UploadedFile(db.Model):
             "id": self.id,
             "name": self.name,
             "status": self.status,
+            "size_bytes": self.size_bytes,
             "created_at": self.created_at.isoformat(),
         }
 
