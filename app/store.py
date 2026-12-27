@@ -23,8 +23,12 @@ def get_file(file_id):
     return row.to_dict()
 
 
-def add_file(name):
-    row = UploadedFile(name=name)
+def add_file(name, stored_name=None, size_bytes=None):
+    row = UploadedFile(
+        name=name,
+        stored_name=stored_name,
+        size_bytes=size_bytes,
+    )
     db.session.add(row)
     _commit()
     return row.to_dict()
