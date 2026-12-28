@@ -58,6 +58,22 @@ def count_files():
     return db.session.scalar(query)
 
 
+def get_stored_name(file_id):
+    row = db.session.get(UploadedFile, file_id)
+    if row is None:
+        return None
+    return row.stored_name
+
+
+def set_status(file_id, status):
+    row = db.session.get(UploadedFile, file_id)
+    if row is None:
+        return False
+    row.status = status
+    _commit()
+    return True
+
+
 def add_log(file_id, step, message):
     file_row = db.session.get(UploadedFile, file_id)
     if file_row is None:

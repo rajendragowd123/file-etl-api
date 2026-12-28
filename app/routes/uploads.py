@@ -29,4 +29,4 @@ def create_upload():
         raise
 
     events.publish("file_uploaded", file=item)
-    return item, 201
+    return store.get_file(item["id"]), 201
