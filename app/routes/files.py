@@ -1,6 +1,6 @@
 from flask import Blueprint, request
 
-from app import store
+from app import store, upload_service
 from app.errors import NotFoundError, ValidationError
 from app.validators import validate_file_payload, validate_log_payload
 
@@ -44,7 +44,7 @@ def create_file():
 
 @files_bp.delete("/files/<int:file_id>")
 def remove_file(file_id):
-    if not store.delete_file(file_id):
+    if not upload_service.delete_upload(file_id):
         raise NotFoundError("File not found")
     return "", 204
 

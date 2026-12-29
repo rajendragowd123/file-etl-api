@@ -28,6 +28,12 @@ class UploadedFile(db.Model):
         cascade="all, delete-orphan",
         order_by="ProcessingLog.id",
     )
+    rows = db.relationship(
+        "FileRow",
+        back_populates="file",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
 
     def to_dict(self):
         return {
@@ -62,3 +68,18 @@ class ProcessingLog(db.Model):
             "message": self.message,
             "created_at": self.created_at.isoformat(),
         }
+
+
+class FileRow(db.Model):
+    __tablename__ = "file_rows"
+
+    id = db.Column(db.Integer, primary_key=True)
+    file_id = db.Column(
+        db.Integer,
+        db.ForeignKey("uploaded_files.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    row_number = db.Column(db.Integer, nullable=False)
+    data = db.Column(db.JSON, nullable=False)
+
+    file = db.relationship("UploadedFile", back_populates="rows")
