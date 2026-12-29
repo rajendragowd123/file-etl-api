@@ -1,5 +1,5 @@
 from .extensions import db
-from .models import ProcessingLog, UploadedFile
+from .models import FileRow, ProcessingLog, UploadedFile
 
 
 def _commit():
@@ -89,3 +89,13 @@ def list_logs(file_id):
     if file_row is None:
         return None
     return [log.to_dict() for log in file_row.logs]
+
+
+def load_rows(file_id, records):
+    rows = [
+        FileRow(file_id=file_id, row_number=number, data=record)
+        for number, record in enumerate(records, start=1)
+    ]
+    db.session.add_all(rows)
+    _commit()
+    return len(rows)
