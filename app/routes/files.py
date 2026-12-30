@@ -31,6 +31,14 @@ def get_file(file_id):
     return item, 200
 
 
+@files_bp.get("/files/<int:file_id>/summary")
+def get_summary(file_id):
+    summary = store.get_summary(file_id)
+    if summary is None:
+        raise NotFoundError("File not found")
+    return summary, 200
+
+
 @files_bp.post("/files")
 def create_file():
     data = request.get_json(silent=True)

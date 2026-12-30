@@ -99,3 +99,26 @@ def load_rows(file_id, records):
     db.session.add_all(rows)
     _commit()
     return len(rows)
+
+
+def _count_by_file(model, file_id):
+    query = (
+        db.select(db.func.count())
+        .select_from(model)
+        .where(model.file_id == file_id)
+    )
+    return db.session.scalar(query)
+
+
+def get_summary(file_id):
+    row = db.session.get(UploadedFile, file_id)
+    if row is None:
+        return None
+    return {
+        "id": row.id,
+        "name": row.name,
+        "status": row.status,
+        "size_bytes": row.size_bytes,
+        "row_count": _count_by_file(FileRow, file_id),
+        "log_count": _count_by_file(ProcessingLog, file_id),
+    }
