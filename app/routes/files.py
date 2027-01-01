@@ -1,6 +1,6 @@
 from flask import Blueprint, request
 
-from app import store, upload_service
+from app import file_service, store, upload_service
 from app.errors import NotFoundError, ValidationError
 from app.validators import validate_file_payload, validate_log_payload
 
@@ -9,12 +9,7 @@ files_bp = Blueprint("files", __name__)
 
 @files_bp.get("/files")
 def list_files():
-    text = request.args.get("name")
-    if text:
-        files = store.search_files(text)
-    else:
-        files = store.list_files()
-    return {"files": files}, 200
+    return file_service.list_files(request.args), 200
 
 
 @files_bp.get("/files/count")
