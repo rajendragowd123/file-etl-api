@@ -1,6 +1,14 @@
 from .extensions import db
 from .models import FileRow, ProcessingLog, UploadedFile
 
+SORT_COLUMNS = {
+    "id": UploadedFile.id,
+    "name": UploadedFile.name,
+    "status": UploadedFile.status,
+    "size_bytes": UploadedFile.size_bytes,
+    "created_at": UploadedFile.created_at,
+}
+
 
 def _commit():
     try:
@@ -10,10 +18,32 @@ def _commit():
         raise
 
 
-def list_files():
-    query = db.select(UploadedFile).order_by(UploadedFile.id)
+def find_files(
+    name=None,
+    status=None,
+    sort="id",
+    order="asc",
+    page=1,
+    per_page=10,
+):
+    query = db.select(UploadedFile)
+    if name:
+        query = query.where(UploadedFile.name.ilike(f"%{name}%"))
+    if status:
+        query = query.where(UploadedFile.status == status)
+
+    count_query = db.select(db.func.count()).select_from(query.subquery())
+    total = db.session.scalar(count_query)
+
+    column = SORT_COLUMNS[sort]
+    column = column.desc() if order == "desc" else column.asc()
+    query = (
+        query.order_by(column, UploadedFile.id)
+        .limit(per_page)
+        .offset((page - 1) * per_page)
+    )
     files = db.session.scalars(query).all()
-    return [f.to_dict() for f in files]
+    return [f.to_dict() for f in files], total
 
 
 def get_file(file_id):
@@ -41,16 +71,6 @@ def delete_file(file_id):
     db.session.delete(row)
     _commit()
     return True
-
-
-def search_files(text):
-    query = (
-        db.select(UploadedFile)
-        .where(UploadedFile.name.ilike(f"%{text}%"))
-        .order_by(UploadedFile.id)
-    )
-    files = db.session.scalars(query).all()
-    return [f.to_dict() for f in files]
 
 
 def count_files():
