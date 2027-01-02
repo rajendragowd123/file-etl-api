@@ -7,6 +7,10 @@ def utc_now():
     return datetime.now(timezone.utc)
 
 
+def as_utc(value):
+    return value.replace(tzinfo=timezone.utc)
+
+
 class UploadedFile(db.Model):
     __tablename__ = "uploaded_files"
 
@@ -41,7 +45,7 @@ class UploadedFile(db.Model):
             "name": self.name,
             "status": self.status,
             "size_bytes": self.size_bytes,
-            "created_at": self.created_at.isoformat(),
+            "created_at": as_utc(self.created_at),
         }
 
 
@@ -66,7 +70,7 @@ class ProcessingLog(db.Model):
             "file_id": self.file_id,
             "step": self.step,
             "message": self.message,
-            "created_at": self.created_at.isoformat(),
+            "created_at": as_utc(self.created_at),
         }
 
 
