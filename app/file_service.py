@@ -7,6 +7,10 @@ STATUSES = ("uploaded", "processed", "failed")
 MAX_PER_PAGE = 100
 
 
+def _add_error(errors, key, message):
+    errors.setdefault(key, []).append(message)
+
+
 def _whole_number(args, key, default, errors, maximum=None):
     raw = args.get(key)
     if raw is None:
@@ -14,33 +18,34 @@ def _whole_number(args, key, default, errors, maximum=None):
     try:
         value = int(raw)
     except ValueError:
-        errors.append(f"{key} must be a whole number")
+        _add_error(errors, key, "must be a whole number")
         return default
     if value < 1:
-        errors.append(f"{key} must be 1 or more")
+        _add_error(errors, key, "must be 1 or more")
         return default
     if maximum is not None and value > maximum:
-        errors.append(f"{key} must be {maximum} or less")
+        _add_error(errors, key, f"must be {maximum} or less")
         return default
     return value
 
+
 def parse_list_params(args):
-    errors = []
+    errors = {}
     page = _whole_number(args, "page", 1, errors)
     per_page = _whole_number(args, "per_page", 10, errors, MAX_PER_PAGE)
 
     sort = args.get("sort", "id")
     if sort not in store.SORT_COLUMNS:
         allowed = ", ".join(store.SORT_COLUMNS)
-        errors.append(f"sort must be one of: {allowed}")
+        _add_error(errors, "sort", f"must be one of: {allowed}")
 
     order = args.get("order", "asc").lower()
     if order not in ("asc", "desc"):
-        errors.append("order must be asc or desc")
+        _add_error(errors, "order", "must be asc or desc")
 
     status = args.get("status")
     if status is not None and status not in STATUSES:
-        errors.append(f"status must be one of: {', '.join(STATUSES)}")
+        _add_error(errors, "status", f"must be one of: {', '.join(STATUSES)}")
 
     if errors:
         raise ValidationError(details=errors)
